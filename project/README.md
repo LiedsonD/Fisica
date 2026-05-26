@@ -1,6 +1,6 @@
 # ⚗️ Física Lab — Documentação Completa
 
-Plataforma mobile de auxílio para experimentos laboratoriais de Física.
+Plataforma mobile de auxílio para experimentos laboratoriais de Física, estruturada conforme os guiões oficiais.
 
 ---
 
@@ -17,7 +17,7 @@ Plataforma mobile de auxílio para experimentos laboratoriais de Física.
 │   ├── AuthController.php        ← Login / Logout / Me
 │   ├── PenduloController.php     ← Pêndulo Simples
 │   ├── HookeController.php       ← Lei de Hooke
-│   └── HidraulicoController.php  ← Elevador Hidráulico
+│   └── HidraulicoController.php  ← Elevador Hidráulico (Pressão)
 │
 ├── /models
 │   ├── User.php                  ← CRUD de usuários
@@ -127,21 +127,18 @@ Ou em caso de erro:
 
 ---
 
-## 🧪 Exemplos de Requisições RPC
+## 🧪 Experimentos Implementados
 
-### Login
-```json
-{
-  "controller": "Auth",
-  "action"    : "login",
-  "payload"   : {
-    "matricula": "2024001",
-    "senha"    : "password"
-  }
-}
-```
+### 1️⃣ Pêndulo Simples
 
-### Pêndulo Simples
+**Guião Base:**
+- **Revisão Teórica:** Lei de Hooke e movimento harmónico simples
+- **Objetivos:** Determinar g mediante o período de oscilação
+- **Material:** Pêndulo simples, cronómetro, régua graduada
+- **Procedimentos:** 5 medições com comprimentos diferentes (diferença ≥ 10 cm)
+- **Orientações:** Gráfico L vs T², regressão linear, cálculo de g
+
+**Requisição RPC:**
 ```json
 {
   "controller": "Pendulo",
@@ -156,7 +153,7 @@ Ou em caso de erro:
 }
 ```
 
-**Resposta:**
+**Saída:**
 ```json
 {
   "status": "success",
@@ -181,7 +178,22 @@ Ou em caso de erro:
 }
 ```
 
-### Lei de Hooke
+**Fórmulas Aplicadas:**
+- `g = 4π²L / T²`
+- Propagação de incertezas: `δg/g = √[(δL/L)² + (2δT/T)²]`
+
+---
+
+### 2️⃣ Lei de Hooke (Constante Elástica)
+
+**Guião Base:**
+- **Revisão Teórica:** Deformação elástica, Lei de Hooke (F = k·Δx)
+- **Objetivos:** Determinar k para várias molas; verificar equações para sistemas em série/paralelo
+- **Material:** Trípode, molas, gancho, pesos, régua
+- **Procedimentos:** Anotar posição inicial (x₀), aplicar mais de 5 pesos, anotar posição final (xf)
+- **Orientações:** Calcular média de k, gráfico F vs Δx, regressão por mínimos quadrados, comparar valores
+
+**Requisição RPC:**
 ```json
 {
   "controller": "Hooke",
@@ -193,12 +205,53 @@ Ou em caso de erro:
       { "massa_kg": 0.300, "deformacao_m": 0.062 },
       { "massa_kg": 0.400, "deformacao_m": 0.082 }
     ],
-    "incert_x": 0.0005
+    "incert_x": 0.0005,
+    "observacoes": "Mola de aço"
   }
 }
 ```
 
-### Elevador Hidráulico
+**Saída:**
+```json
+{
+  "status": "success",
+  "dados" : {
+    "resultados": {
+      "constante_k_N_m": 49.5,
+      "r_quadrado"     : 0.9987,
+      "n_medicoes"     : 4
+    },
+    "erros": {
+      "incerteza_k_N_m"       : 0.25,
+      "intervalo_min_N_m"     : 49.25,
+      "intervalo_max_N_m"     : 49.75,
+      "incerteza_relativa_pct": 0.50
+    },
+    "interpretacao": "✅ Excelente linearidade (R² = 99.87%)...",
+    "formula"      : "F = k · Δx  →  k = ΣF·Δx / ΣΔx²"
+  }
+}
+```
+
+**Fórmulas Aplicadas:**
+- Lei de Hooke: `F = k·Δx`
+- Força elástica: `Fe = P = m·g`
+- Regressão linear: `k = ΣF·Δx / ΣΔx²`
+- Coeficiente determinação: `R²`
+- Incerteza: `δk = k · δx / x_médio`
+
+---
+
+### 3️⃣ Elevador Hidráulico (Princípio de Pascal - Pressão)
+
+**Guião Base:**
+- **Revisão Teórica:** Pressão em fluidos, Princípio de Pascal, amplificação de força
+- **Objetivos:** Verificar o Princípio de Pascal; calcular pressão e força amplificada
+- **Material:** Sistema de pistões, fluido (água), dinamómetros
+- **Procedimentos:** Medir diâmetros dos pistões, aplicar força no pistão menor, medir força na saída
+- **Orientações:** Calcular pressão teórica, razão de amplificação, comparar com experimental
+
+**Requisição RPC:**
 ```json
 {
   "controller": "Hidraulico",
@@ -207,29 +260,40 @@ Ou em caso de erro:
     "forca_entrada_N"  : 50.0,
     "diam_entrada_m"   : 0.050,
     "diam_saida_m"     : 0.200,
-    "forca_saida_exp_N": 790.0
+    "forca_saida_exp_N": 790.0,
+    "observacoes"      : "Fluido: água destilada"
   }
 }
 ```
 
----
+**Saída:**
+```json
+{
+  "status": "success",
+  "dados" : {
+    "resultados": {
+      "pressao_Pa"            : 25464.79,
+      "forca_saida_teorica_N" : 800.0,
+      "forca_saida_exp_N"     : 790.0,
+      "razao_amplificacao"    : 16.0,
+      "area_entrada_m2"       : 0.001963,
+      "area_saida_m2"         : 0.031416
+    },
+    "erros": {
+      "erro_experimental_pct" : 1.25
+    },
+    "interpretacao": "🔧 Razão de amplificação: 16.00×...",
+    "formula"      : "F₁/A₁ = F₂/A₂ (Princípio de Pascal)"
+  }
+}
+```
 
-## 🔬 Física Implementada
-
-### 1. Pêndulo Simples
-- **Fórmula:** `g = 4π²L / T²`
-- **Propagação de incertezas:**
-  `δg/g = √[(δL/L)² + (2δT/T)²]`
-- **Saídas:** g calculado, T teórico, incerteza absoluta/relativa, erro vs. CGPM
-
-### 2. Lei de Hooke
-- **Fórmula:** `F = k · Δx` com `k = ΣF·Δx / ΣΔx²`
-- **Método:** Regressão linear por mínimos quadrados (passando pela origem)
-- **Saídas:** constante k, R², incerteza de k, interpretação qualitativa
-
-### 3. Elevador Hidráulico (Pascal)
-- **Fórmula:** `F₁/A₁ = F₂/A₂`  →  `A = π(D/2)²`
-- **Saídas:** F₂ teórica, pressão P, razão de amplificação, erro experimental
+**Fórmulas Aplicadas:**
+- Princípio de Pascal: `P = F/A` (pressão constante)
+- Força de saída: `F₂ = P·A₂ = (F₁/A₁)·A₂`
+- Áreas dos pistões: `A = π·(D/2)²`
+- Razão de amplificação: `A₂/A₁`
+- Razão de deslocamento: `A₁/A₂` (conservação de volume)
 
 ---
 
@@ -241,17 +305,105 @@ Frontend (app.html)
        │  POST JSON { controller, action, payload }
        ▼
  router.php ──→ Valida ──→ Instancia Controller ──→ Chama action(payload)
-                                    │
-               ┌────────────────────┼────────────────────┐
-               ▼                    ▼                    ▼
-         AuthController    PenduloController    HookeController
-               │                    │
-         User model         PhysicsService + Experimento model + Resultado model
-               │
-         Database (PDO Singleton)
-               │
-           MySQL
+                                │
+           ┌────────────────────┼────────────────────┐
+           ▼                    ▼                    ▼
+     AuthController    PenduloController    HookeController
+           │                    │
+       User model      PhysicsService + Experimento model + Resultado model
+           │
+       Database (PDO Singleton)
+           │
+         MySQL
 ```
+
+---
+
+## 🔬 Algoritmos de Cálculo
+
+### Pêndulo Simples
+
+1. **Cálculo principal:**
+   ```
+   g = 4π²L / T²
+   ```
+
+2. **Propagação de incertezas:**
+   ```
+   δg/g = √[(δL/L)² + (2·δT/T)²]
+   δg_absoluta = g · (δg/g)
+   ```
+
+3. **Erro percentual vs referência:**
+   ```
+   erro% = |g_calc - g_ref| / g_ref × 100
+   ```
+
+4. **Período teórico (para análise):**
+   ```
+   T_teórico = 2π√(L / g_ref)
+   ```
+
+---
+
+### Lei de Hooke
+
+1. **Conversão de massa para força:**
+   ```
+   F = m·g  (g = 9.80665 m/s²)
+   ```
+
+2. **Regressão linear (passando pela origem):**
+   ```
+   k = Σ(F·Δx) / Σ(Δx²)
+   ```
+
+3. **Coeficiente de determinação:**
+   ```
+   SS_tot = Σ(F_obs - F_médio)²
+   SS_res = Σ(F_obs - F_pred)²
+   R² = 1 - SS_res / SS_tot
+   ```
+
+4. **Incerteza em k:**
+   ```
+   δk = k · δx / x_médio
+   ```
+
+---
+
+### Elevador Hidráulico (Pressão)
+
+1. **Áreas dos pistões:**
+   ```
+   A = π·(D/2)²
+   ```
+
+2. **Pressão aplicada:**
+   ```
+   P = F₁ / A₁
+   ```
+
+3. **Força teórica de saída:**
+   ```
+   F₂ = P·A₂ = F₁·(A₂/A₁)
+   ```
+
+4. **Razão de amplificação:**
+   ```
+   Amp = A₂/A₁
+   ```
+
+5. **Erro experimental (se fornecido):**
+   ```
+   erro% = |F₂_teórica - F₂_exp| / F₂_teórica × 100
+   ```
+
+6. **Princípio de Pascal:**
+   ```
+   P₁ = P₂ → F₁/A₁ = F₂/A₂
+   Pressão transmitida igualmente por todo o fluido
+   ```
 
 ---
 
@@ -273,3 +425,34 @@ Frontend (app.html)
 - SPA com navegação por telas via JavaScript puro
 - Comunicação assíncrona com `fetch` + JSON
 - Feedback visual: loader, toast de erro/sucesso
+- Tabs para alternar entre "Calcular" e "Histórico"
+- Formulários dinâmicos (ex: adicionar medições em Lei de Hooke)
+
+---
+
+## 📊 Fluxo de um Experimento
+
+1. **Aluno faz login** → tela de menu com 3 experimentos
+2. **Aluno escolhe experimento** → tela com abas "Calcular" e "Histórico"
+3. **Aba Calcular:**
+   - Preenche dados do experimento
+   - Clica "CALCULAR"
+   - Backend realiza cálculos (PhysicsService)
+   - Resultados aparecem dinamicamente
+   - Dados são persistidos na BD (Experimento + Resultado)
+4. **Aba Histórico:**
+   - Lista todos os cálculos anteriores do aluno para este experimento
+
+---
+
+## 🛠 Dependências
+
+- **PHP 7.4+** com PDO para MySQL
+- **MySQL/MariaDB 5.7+**
+- **Navegador moderno** (Chrome, Safari, Firefox, Edge)
+
+---
+
+## 📝 Licença
+
+Projeto educacional — ISUTC 2026
