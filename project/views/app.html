@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0a0f1e"/>
+<title>Física Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============================================================
+   DESIGN SYSTEM — Física Lab
+   Estética: Scientific Terminal / Blueprint
+   ============================================================ */
+:root{
+  --bg:         #070c1a;
+  --bg2:        #0d1428;
+  --bg3:        #111c38;
+  --surface:    #152040;
+  --border:     #1e3058;
+  --border2:    #2a4070;
+  --accent:     #00d4ff;
+  --accent2:    #0099cc;
+  --accent3:    #00ffaa;
+  --warn:       #ffaa00;
+  --danger:     #ff4466;
+  --txt:        #c8ddf5;
+  --txt2:       #7a9cc0;
+  --txt3:       #3d5a82;
+  --mono:       'Space Mono', monospace;
+  --sans:       'Syne', sans-serif;
+  --rad:        8px;
+  --rad2:       14px;
+  --trans:      .18s cubic-bezier(.4,0,.2,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+html,body{
+  height:100%;
+  background:var(--bg);
+  color:var(--txt);
+  font-family:var(--sans);
+  overflow:hidden;
+}
+
+/* Grid background */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,.04) 1px, transparent 1px);
+  background-size:32px 32px;
+  pointer-events:none;z-index:0;
+}
+
+/* ---- SCREENS ---- */
+#app{position:relative;height:100%;z-index:1;}
+
+.screen{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  transition:opacity var(--trans), transform var(--trans);
+  overflow:hidden;
+}
+.screen.hidden{opacity:0;pointer-events:none;transform:translateY(24px);}
+
+/* ============================================================
+   TELA DE LOGIN
+   ============================================================ */
+#screen-login{
+  align-items:center;justify-content:center;
+  padding:32px 24px;gap:0;
+}
+
+.login-logo{
+  margin-bottom:32px;text-align:center;
+}
+.login-logo .icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,#0d2a50,#0e4080);
+  border:2px solid var(--accent);
+  box-shadow:0 0 32px rgba(0,212,255,.25);
+  font-size:32px;margin-bottom:12px;
+}
+.login-logo h1{
+  font-family:var(--sans);font-size:28px;font-weight:800;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:-0.5px;
+}
+.login-logo p{
+  font-family:var(--mono);font-size:11px;color:var(--txt3);
+  letter-spacing:2px;margin-top:4px;text-transform:uppercase;
+}
+
+.login-card{
+  width:100%;max-width:380px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--rad2);
+  padding:28px 24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+
+.form-label{
+  display:block;
+  font-family:var(--mono);font-size:10px;color:var(--accent);
+  letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:6px;
+}
+
+.form-input{
+  width:100%;
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:var(--rad);
+  padding:13px 14px;
+  color:var(--txt);
+  font-family:var(--mono);font-size:14px;
+  outline:none;
+  transition:border-color var(--trans), box-shadow var(--trans);
+  margin-bottom:18px;
+}
+.form-input:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(0,212,255,.12);
+}
+
+.btn{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  border:none;border-radius:var(--rad);
+  color:#000;font-family:var(--sans);font-size:15px;font-weight:700;
+  cursor:pointer;letter-spacing:0.5px;
+  transition:opacity var(--trans), transform var(--trans), box-shadow var(--trans);
+  position:relative;overflow:hidden;
+}
+.btn:active{transform:scale(.97);}
+.btn:hover{box-shadow:0 4px 20px rgba(0,212,255,.35);}
+.btn.secondary{
+  background:transparent;
+  border:1px solid var(--border2);
+  color:var(--txt2);font-weight:600;
+}
+.btn.secondary:hover{border-color:var(--accent);color:var(--accent);}
+.btn.danger-btn{background:linear-gradient(135deg,#cc0033,var(--danger));color:#fff;}
+
+.form-error{
+  font-family:var(--mono);font-size:12px;color:var(--danger);
+  margin-top:-10px;margin-bottom:14px;
+  display:none;
+}
+.form-error.show{display:block;}
+
+/* ============================================================
+   TOPBAR
+   ============================================================ */
+.topbar{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 18px 12px;
+  background:rgba(7,12,26,.9);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+  flex-shrink:0;
+  position:relative;z-index:10;
+}
+.topbar .back-btn{
+  background:none;border:none;color:var(--accent);
+  font-size:20px;cursor:pointer;padding:0 6px;line-height:1;
+}
+.topbar-title{
+  font-family:var(--sans);font-size:17px;font-weight:700;
+  color:var(--txt);flex:1;
+}
+.topbar-sub{
+  font-family:var(--mono);font-size:10px;color:var(--txt3);
+  letter-spacing:1px;
+}
+
+/* ============================================================
+   MENU PRINCIPAL
+   ============================================================ */
+#screen-menu{background:var(--bg);}
+
+.menu-header{
+  padding:24px 20px 16px;flex-shrink:0;
+}
+.menu-greeting{
+  font-family:var(--mono);font-size:11px;color:var(--txt3);
+  letter-spacing:2px;text-transform:uppercase;
+}
+.menu-name{
+  font-family:var(--sans);font-size:26px;font-weight:800;
+  color:var(--txt);margin-top:2px;
+}
+.menu-name span{color:var(--accent);}
+
+.menu-badge{
+  display:inline-block;margin-top:6px;
+  font-family:var(--mono);font-size:10px;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:20px;padding:3px 10px;color:var(--txt2);
+}
+
+.section-label{
+  font-family:var(--mono);font-size:10px;color:var(--txt3);
+  letter-spacing:2px;text-transform:uppercase;
+  padding:0 20px;margin-bottom:10px;margin-top:20px;
+}
+
+.scroll-area{overflow-y:auto;flex:1;padding-bottom:24px;}
+.scroll-area::-webkit-scrollbar{width:4px;}
+.scroll-area::-webkit-scrollbar-track{background:transparent;}
+.scroll-area::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+.exp-card{
+  margin:0 16px 12px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--rad2);
+  padding:18px 18px;
+  cursor:pointer;
+  transition:border-color var(--trans), transform var(--trans), box-shadow var(--trans);
+  display:flex;align-items:center;gap:14px;
+  position:relative;overflow:hidden;
+}
+.exp-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg, rgba(0,212,255,.04), transparent);
+  opacity:0;transition:opacity var(--trans);
+}
+.exp-card:hover::before,.exp-card:active::before{opacity:1;}
+.exp-card:active{transform:scale(.98);}
+.exp-card:hover{border-color:var(--border2);box-shadow:0 8px 32px rgba(0,0,0,.3);}
+
+.exp-icon{
+  width:52px;height:52px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;flex-shrink:0;
+}
+.exp-icon.blue{background:linear-gradient(135deg,#0a2040,#0d3060);border:1px solid #1a4a80;}
+.exp-icon.green{background:linear-gradient(135deg,#0a2a1a,#0d4025);border:1px solid #1a6035;}
+.exp-icon.amber{background:linear-gradient(135deg,#2a1a00,#402800);border:1px solid #664000;}
+
+.exp-info{flex:1;}
+.exp-name{
+  font-family:var(--sans);font-size:16px;font-weight:700;color:var(--txt);
+}
+.exp-desc{
+  font-family:var(--mono);font-size:11px;color:var(--txt2);
+  margin-top:3px;line-height:1.5;
+}
+.exp-formula{
+  font-family:var(--mono);font-size:10px;color:var(--accent);
+  margin-top:5px;
+}
+.exp-arrow{color:var(--txt3);font-size:18px;}
+
+.logout-btn{
+  margin:0 16px;margin-top:8px;
+}
+
+/* ============================================================
+   TELAS DE EXPERIMENTO
+   ============================================================ */
+.exp-screen{background:var(--bg);}
+
+.exp-body{
+  overflow-y:auto;flex:1;padding:16px;
+  display:flex;flex-direction:column;gap:14px;
+}
+
+.card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--rad2);
+  padding:18px;
+}
+
+.card-title{
+  font-family:var(--mono);font-size:11px;color:var(--accent);
+  letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.card-title::before{
+  content:'';display:block;width:3px;height:14px;
+  background:var(--accent);border-radius:2px;flex-shrink:0;
+}
+
+.input-row{margin-bottom:12px;}
+.input-row:last-child{margin-bottom:0;}
+
+.unit-wrap{
+  display:flex;align-items:center;gap:8px;
+}
+.unit-wrap .form-input{margin-bottom:0;flex:1;}
+.unit-tag{
+  font-family:var(--mono);font-size:11px;color:var(--txt3);
+  border:1px solid var(--border);background:var(--bg3);
+  padding:12px 10px;border-radius:var(--rad);white-space:nowrap;
+  flex-shrink:0;
+}
+
+/* Medições múltiplas (Hooke) */
+.medicoes-list{display:flex;flex-direction:column;gap:8px;}
+.medicao-row{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rad);padding:10px 12px;
+}
+.medicao-idx{
+  font-family:var(--mono);font-size:10px;color:var(--txt3);
+  width:18px;flex-shrink:0;
+}
+.medicao-row input{
+  flex:1;background:transparent;border:none;
+  color:var(--txt);font-family:var(--mono);font-size:13px;
+  outline:none;min-width:0;
+}
+.medicao-row input::placeholder{color:var(--txt3);}
+.medicao-sep{color:var(--border2);font-family:var(--mono);}
+.medicao-del{
+  background:none;border:none;color:var(--txt3);
+  cursor:pointer;font-size:16px;padding:0 2px;
+  transition:color var(--trans);
+}
+.medicao-del:hover{color:var(--danger);}
+.add-medicao{
+  margin-top:8px;background:transparent;
+  border:1px dashed var(--border2);border-radius:var(--rad);
+  padding:10px;width:100%;
+  font-family:var(--mono);font-size:12px;color:var(--txt2);
+  cursor:pointer;text-align:center;
+  transition:border-color var(--trans), color var(--trans);
+}
+.add-medicao:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ============================================================
+   RESULTADOS
+   ============================================================ */
+.result-section{
+  display:none;flex-direction:column;gap:10px;
+}
+.result-section.show{display:flex;}
+
+.result-card{
+  background:linear-gradient(135deg,#0a1a30,var(--bg2));
+  border:1px solid var(--border2);
+  border-radius:var(--rad2);
+  padding:16px;
+}
+
+.result-value{
+  display:flex;align-items:baseline;gap:8px;
+  margin-bottom:6px;
+}
+.result-number{
+  font-family:var(--mono);font-size:28px;font-weight:700;
+  color:var(--accent);line-height:1;
+}
+.result-unit{
+  font-family:var(--mono);font-size:13px;color:var(--txt2);
+}
+.result-label{
+  font-family:var(--mono);font-size:10px;color:var(--txt3);
+  letter-spacing:1px;text-transform:uppercase;
+}
+
+.error-bar{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rad);padding:12px;margin-top:10px;
+}
+.error-bar-title{
+  font-family:var(--mono);font-size:10px;color:var(--warn);
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;
+}
+.error-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:4px 0;border-bottom:1px solid var(--border);
+}
+.error-row:last-child{border-bottom:none;}
+.error-key{font-family:var(--mono);font-size:11px;color:var(--txt2);}
+.error-val{font-family:var(--mono);font-size:12px;color:var(--warn);}
+
+.interp-box{
+  background:var(--bg3);border:1px solid var(--border);
+  border-left:3px solid var(--accent3);
+  border-radius:var(--rad);padding:13px;
+  font-family:var(--mono);font-size:12px;color:var(--txt);
+  line-height:1.7;margin-top:10px;
+}
+
+.formula-box{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rad);padding:10px 14px;
+  font-family:var(--mono);font-size:13px;color:var(--accent2);
+  text-align:center;margin-bottom:4px;
+}
+
+.result-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+
+/* ============================================================
+   HISTÓRICO
+   ============================================================ */
+.hist-item{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rad);padding:12px;
+  display:flex;align-items:center;gap:12px;
+}
+.hist-exp{
+  font-family:var(--sans);font-size:12px;font-weight:700;
+  color:var(--accent);flex:1;
+}
+.hist-val{
+  font-family:var(--mono);font-size:13px;color:var(--txt);
+  text-align:right;
+}
+.hist-date{
+  font-family:var(--mono);font-size:10px;color:var(--txt3);
+  text-align:right;margin-top:2px;
+}
+.hist-empty{
+  font-family:var(--mono);font-size:12px;color:var(--txt3);
+  text-align:center;padding:20px 0;
+}
+
+/* ============================================================
+   TOAST / LOADER
+   ============================================================ */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:30px;padding:10px 20px;
+  font-family:var(--mono);font-size:12px;color:var(--txt);
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  z-index:9999;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px);}
+.toast.error{border-color:var(--danger);color:var(--danger);}
+.toast.success{border-color:var(--accent3);color:var(--accent3);}
+
+.loader{
+  display:inline-block;width:16px;height:16px;
+  border:2px solid rgba(0,212,255,.2);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+  vertical-align:middle;margin-right:8px;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+.tabs{
+  display:flex;gap:6px;
+  background:var(--bg3);border-radius:var(--rad2);
+  padding:5px;flex-shrink:0;
+}
+.tab{
+  flex:1;padding:9px;
+  background:transparent;border:none;
+  font-family:var(--mono);font-size:11px;color:var(--txt2);
+  cursor:pointer;border-radius:var(--rad);
+  transition:background var(--trans), color var(--trans);
+  letter-spacing:0.5px;
+}
+.tab.active{
+  background:var(--surface);
+  color:var(--accent);
+  border:1px solid var(--border2);
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================================================
+       TELA: LOGIN
+       ============================================================ -->
+  <div id="screen-login" class="screen">
+    <div class="login-logo">
+      <div class="icon">⚗️</div>
+      <h1>Física Lab</h1>
+      <p>Laboratório Virtual de Física</p>
+    </div>
+
+    <div class="login-card">
+      <div class="input-row">
+        <label class="form-label" for="inp-mat">Matrícula</label>
+        <input class="form-input" id="inp-mat" type="text"
+               placeholder="Ex: 2024001" autocomplete="username"/>
+      </div>
+
+      <div class="input-row">
+        <label class="form-label" for="inp-senha">Senha</label>
+        <input class="form-input" id="inp-senha" type="password"
+               placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+
+      <p class="form-error" id="login-error">Matrícula ou senha incorretos.</p>
+
+      <button class="btn" id="btn-login" onclick="doLogin()">
+        ENTRAR
+      </button>
+
+      <p style="font-family:var(--mono);font-size:10px;color:var(--txt3);
+                text-align:center;margin-top:14px;line-height:1.6;">
+        Demo → matrícula: <span style="color:var(--accent)">2024001</span><br/>
+        senha: <span style="color:var(--accent)">password</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TELA: MENU PRINCIPAL
+       ============================================================ -->
+  <div id="screen-menu" class="screen hidden">
+    <div class="topbar">
+      <span style="font-size:20px">⚗️</span>
+      <span class="topbar-title">Física Lab</span>
+      <span class="topbar-sub" id="topbar-turma">—</span>
+    </div>
+
+    <div class="scroll-area">
+      <div class="menu-header">
+        <div class="menu-greeting">Bem-vindo(a) de volta</div>
+        <div class="menu-name" id="menu-nome">—</div>
+        <div class="menu-badge" id="menu-mat">MAT —</div>
+      </div>
+
+      <div class="section-label">Experimentos Disponíveis</div>
+
+      <div class="exp-card" onclick="abrirExp('pendulo')">
+        <div class="exp-icon blue">🕰️</div>
+        <div class="exp-info">
+          <div class="exp-name">Pêndulo Simples</div>
+          <div class="exp-desc">Calcule g a partir de oscilações</div>
+          <div class="exp-formula">g = 4π²L / T²</div>
+        </div>
+        <span class="exp-arrow">›</span>
+      </div>
+
+      <div class="exp-card" onclick="abrirExp('hooke')">
+        <div class="exp-icon green">🌀</div>
+        <div class="exp-info">
+          <div class="exp-name">Lei de Hooke</div>
+          <div class="exp-desc">Constante elástica por regressão</div>
+          <div class="exp-formula">F = k · Δx</div>
+        </div>
+        <span class="exp-arrow">›</span>
+      </div>
+
+      <div class="exp-card" onclick="abrirExp('hidraulico')">
+        <div class="exp-icon amber">💧</div>
+        <div class="exp-info">
+          <div class="exp-name">Elevador Hidráulico</div>
+          <div class="exp-desc">Princípio de Pascal — amplificação</div>
+          <div class="exp-formula">F₁/A₁ = F₂/A₂</div>
+        </div>
+        <span class="exp-arrow">›</span>
+      </div>
+
+      <div class="section-label">Histórico Geral</div>
+      <div class="card" style="margin:0 16px 12px;" id="hist-geral">
+        <div class="hist-empty">Carregando histórico…</div>
+      </div>
+
+      <div class="logout-btn">
+        <button class="btn secondary" onclick="doLogout()">Sair da conta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TELA: PÊNDULO SIMPLES
+       ============================================================ -->
+  <div id="screen-pendulo" class="screen hidden exp-screen">
+    <div class="topbar">
+      <button class="back-btn" onclick="voltar('pendulo')">‹</button>
+      <div>
+        <div class="topbar-title">Pêndulo Simples</div>
+        <div class="topbar-sub">g = 4π²L / T²</div>
+      </div>
+    </div>
+
+    <div style="padding:12px 16px 0;flex-shrink:0;">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('pendulo','calcular',this)">Calcular</button>
+        <button class="tab" onclick="switchTab('pendulo','historico',this)">Histórico</button>
+      </div>
+    </div>
+
+    <div class="exp-body">
+
+      <!-- Tab Calcular -->
+      <div id="pendulo-tab-calcular">
+        <div class="card">
+          <div class="card-title">Dados do Experimento</div>
+
+          <div class="input-row">
+            <label class="form-label">Comprimento do fio</label>
+            <div class="unit-wrap">
+              <input class="form-input" id="p-comprimento" type="number"
+                     step="0.001" min="0.01" placeholder="Ex: 1.200"/>
+              <span class="unit-tag">m</span>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <label class="form-label">Período medido</label>
+            <div class="unit-wrap">
+              <input class="form-input" id="p-periodo" type="number"
+                     step="0.01" min="0.1" placeholder="Ex: 2.20"/>
+              <span class="unit-tag">s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Incertezas (opcional)</div>
+          <div class="input-row">
+            <label class="form-label">Incerteza no comprimento</label>
+            <div class="unit-wrap">
+              <input class="form-input" id="p-incert-l" type="number"
+                     step="0.0001" placeholder="0.001" value="0.001"/>
+              <span class="unit-tag">m</span>
+            </div>
+          </div>
+          <div class="input-row">
+            <label class="form-label">Incerteza no período</label>
+            <div class="unit-wrap">
+              <input class="form-input" id="p-incert-t" type="number"
+                     step="0.001" placeholder="0.01" value="0.01"/>
+              <span class="unit-tag">s</span>
+            </div>
+          </div>
+          <div class="input-row">
+            <label class="form-label">Observações</label>
+            <input class="form-input" id="p-obs" type="text"
+                   placeholder="Ex: ângulo de 5°, 10 oscilações" style="margin-bottom:0;"/>
+          </div>
+        </div>
+
+        <button class="btn" id="btn-pendulo" onclick="calcularPendulo()">
+          CALCULAR
+        </button>
+
+        <!-- Resultados -->
+        <div id="pendulo-resultados" class="result-section">
+          <div class="formula-box" id="p-formula">—</div>
+
+          <div class="result-grid">
+            <div class="result-card">
+              <div class="result-label">g calculado</div>
+              <div class="result-value">
+                <span class="result-number" id="p-g-calc">—</span>
+                <span class="result-unit">m/s²</span>
+              </div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">g referência</div>
+              <div class="result-value">
+                <span class="result-number" style="color:var(--accent3)">9,807</span>
+                <span class="result-unit">m/s²</span>
+              </div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">T teórico</div>
+              <div class="result-value">
+                <span class="result-number" id="p-t-teo">—</span>
+                <span class="result-unit">s</span>
+              </div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">T medido</div>
+              <div class="result-value">
+                <span class="result-number" id="p-t-med" style="color:var(--txt2)">—</span>
+                <span class="result-unit">s</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="error-bar">
+            <div class="error-bar-title">⚠ Análise de Incerteza</div>
+            <div class="error-row">
+              <span class="error-key">Incerteza absoluta</span>
+              <span class="error-val" id="p-err-abs">—</span>
+            </div>
+            <div class="error-row">
+              <span class="error-key">Incerteza relativa</span>
+              <span class="error-val" id="p-err-rel">—</span>
+            </div>
+            <div class="error-row">
+              <span class="error-key">Erro vs referência</span>
+              <span class="error-val" id="p-err-ref">—</span>
+            </div>
+            <div class="error-row">
+              <span class="error-key">Intervalo</span>
+              <span class="error-val" id="p-intervalo">—</span>
+            </div>
+          </div>
+
+          <div class="interp-box" id="p-interp">—</div>
+        </div>
+      </div>
+
+      <!-- Tab Histórico -->
+      <div id="pendulo-tab-historico" style="display:none;">
+        <div class="card">
+          <div class="card-title">Meus cálculos anteriores</div>
+          <div id="pendulo-hist-lista">
+            <div class="hist-empty">Carregando…</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TELA: LEI DE HOOKE
+       ============================================================ -->
+  <div id="screen-hooke" class="screen hidden exp-screen">
+    <div class="topbar">
+      <button class="back-btn" onclick="voltar('hooke')">‹</button>
+      <div>
+        <div class="topbar-title">Lei de Hooke</div>
+        <div class="topbar-sub">F = k · Δx</div>
+      </div>
+    </div>
+
+    <div style="padding:12px 16px 0;flex-shrink:0;">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('hooke','calcular',this)">Calcular</button>
+        <button class="tab" onclick="switchTab('hooke','historico',this)">Histórico</button>
+      </div>
+    </div>
+
+    <div class="exp-body">
+
+      <div id="hooke-tab-calcular">
+        <div class="card">
+          <div class="card-title">Medições (massa × deformação)</div>
+          <div class="medicoes-list" id="hooke-medicoes">
+            <!-- preenchido por JS -->
+          </div>
+          <button class="add-medicao" onclick="addMedicao()">+ Adicionar medição</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Configurações</div>
+          <div class="input-row">
+            <label class="form-label">Incerteza na leitura (Δx)</label>
+            <div class="unit-wrap">
+              <input class="form-input" id="h-incert" type="number"
+                     step="0.0001" value="0.0005" placeholder="0.0005" style="margin-bottom:0;"/>
+              <span class="unit-tag">m</span>
+            </div>
+          </div>
+          <div class="input-row" style="margin-bottom:0;">
+            <label class="form-label">Observações</label>
+            <input class="form-input" id="h-obs" type="text"
+                   placeholder="Ex: Mola espiral de aço" style="margin-bottom:0;"/>
+          </div>
+        </div>
+
+        <button class="btn" id="btn-hooke" onclick="calcularHooke()">
+          CALCULAR REGRESSÃO
+        </button>
+
+        <div id="hooke-resultados" class="result-section">
+          <div class="formula-box" id="h-formula">—</div>
+
+          <div class="result-grid">
+            <div class="result-card">
+              <div class="result-label">Constante k</div>
+              <div class="result-value">
+                <span class="result-number" id="h-k">—</span>
+                <span class="result-unit">N/m</span>
+              </div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">R² (ajuste)</div>
+              <div class="result-value">
+                <span class="result-number" id="h-r2" style="color:var(--accent3)">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="error-bar">
+            <div class="error-bar-title">⚠ Intervalo de Incerteza</div>
+            <div class="error-row">
+              <span class="error-key">Incerteza em k</span>
+              <span class="error-val" id="h-err-k">—</span>
+            </div>
+            <div class="error-row">
+              <span class="error-key">Incerteza relativa</span>
+              <span class="error-val" id="h-err-rel">—</span>
+            </div>
+            <div class="error-row">
+              <span class="error-key">Intervalo k</span>
+              <span class="error-val" id="h-intervalo">—</span>
+            </div>
+          </div>
+
+          <div class="interp-box" id="h-interp">—</div>
+        </div>
+      </div>
+
+      <div id="hooke-tab-historico" style="display:none;">
+        <div class="card">
+          <div class="card-title">Meus cálculos anteriores</div>
+          <div id="hooke-hist-lista">
+            <div class="hist-empty">Carregando…</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TELA: ELEVADOR HIDRÁULICO
+       ============================================================ -->
+  <div id="screen-hidraulico" class="screen hidden exp-screen">
+    <div class="topbar">
+      <button class="back-btn" onclick="voltar('hidraulico')">‹</button>
+      <div>
+        <div class="topbar-title">Elevador Hidráulico</div>
+        <div class="topbar-sub">F₁/A₁ = F₂/A₂</div>
+      </div>
+    </div>
+
+    <div style="padding:12px 16px 0;flex-shrink:0;">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('hidraulico','calcular',this)">Calcular</button>
+        <button class="tab" onclick="switchTab('hidraulico','historico',this)">Histórico</button>
+      </div>
+    </div>
+
+    <div class="exp-body">
+
+      <div id="hidraulico-tab-calcular">
+        <div class="card">
+          <div class="card-title">Pistão de Entrada</div>
+          <div class="input-row">
+            <label class="form-label">Força aplicada</label>
+            <div class="unit-wrap">
+              <input class="form-input" id="hid-f1" type="number"
+                     step="0.1" min="0" placeholder="Ex: 50.0"/>
+              <span class="unit-tag">N</span>
+            </div>
+          </div>
+          <div class="input-row">
+            <label class="form-label">Diâmetro do pistão</label>
+            <div class="unit-wrap">
+              <input class="form-input" id="hid-d1" type="number"
+                     step="0.001" min="0" placeholder="Ex: 0.050"/>
+              <span class="unit-tag">m</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Pistão de Saída</div>
+          <div class="input-row">
+            <label class="form-label">Diâmetro do pistão</label>
+            <div class="unit-wrap">
+              <input class="form-input" id="hid-d2" type="number"
+                     step="0.001" min="0" placeholder="Ex: 0.200"/>
+              <span class="unit-tag">m</span>
+            </div>
+          </div>
+          <div class="input-row">
+            <label class="form-label">Força medida (experimental)</label>
+            <div class="unit-wrap">
+              <input class="form-input" id="hid-f2exp" type="number"
+                     step="0.1" min="0" placeholder="Opcional"/>
+              <span class="unit-tag">N</span>
+            </div>
+          </div>
+          <div class="input-row" style="margin-bottom:0;">
+            <label class="form-label">Observações</label>
+            <input class="form-input" id="hid-obs" type="text"
+                   placeholder="Ex: Fluido: água destilada" style="margin-bottom:0;"/>
+          </div>
+        </div>
+
+        <button class="btn" id="btn-hidraulico" onclick="calcularHidraulico()">
+          CALCULAR
+        </button>
+
+        <div id="hidraulico-resultados" class="result-section">
+          <div class="formula-box" id="hid-formula">—</div>
+
+          <div class="result-grid">
+            <div class="result-card">
+              <div class="result-label">Força de saída</div>
+              <div class="result-value">
+                <span class="result-number" id="hid-f2">—</span>
+                <span class="result-unit">N</span>
+              </div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">Amplificação</div>
+              <div class="result-value">
+                <span class="result-number" id="hid-amp" style="color:var(--accent3)">—</span>
+                <span class="result-unit">×</span>
+              </div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">Pressão</div>
+              <div class="result-value">
+                <span class="result-number" id="hid-pres" style="font-size:18px">—</span>
+                <span class="result-unit">Pa</span>
+              </div>
+            </div>
+            <div class="result-card" id="hid-exp-card" style="display:none;">
+              <div class="result-label">Erro exp.</div>
+              <div class="result-value">
+                <span class="result-number" id="hid-err-exp" style="font-size:18px;color:var(--warn)">—</span>
+                <span class="result-unit">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="error-bar">
+            <div class="error-bar-title">📐 Áreas dos Pistões</div>
+            <div class="error-row">
+              <span class="error-key">Área de entrada A₁</span>
+              <span class="error-val" id="hid-a1" style="color:var(--txt2)">—</span>
+            </div>
+            <div class="error-row">
+              <span class="error-key">Área de saída A₂</span>
+              <span class="error-val" id="hid-a2" style="color:var(--txt2)">—</span>
+            </div>
+            <div class="error-row">
+              <span class="error-key">Razão deslocamento d₁/d₂</span>
+              <span class="error-val" id="hid-rd" style="color:var(--txt2)">—</span>
+            </div>
+          </div>
+
+          <div class="interp-box" id="hid-interp">—</div>
+        </div>
+      </div>
+
+      <div id="hidraulico-tab-historico" style="display:none;">
+        <div class="card">
+          <div class="card-title">Meus cálculos anteriores</div>
+          <div id="hidraulico-hist-lista">
+            <div class="hist-empty">Carregando…</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<!-- Toast global -->
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+     JAVASCRIPT — Lógica do frontend
+     ============================================================ -->
+<script>
+'use strict';
+
+/* ---- Estado global ---- */
+const state = {
+  usuario: null,
+  tela: 'login',
+};
+
+/* ---- RPC Client ---- */
+async function rpc(controller, action, payload = {}) {
+  const resp = await fetch('./routes/router.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ controller, action, payload }),
+  });
+  return resp.json();
+}
+
+/* ---- Toast ---- */
+let toastTimer;
+function toast(msg, tipo = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + tipo;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.className = 'toast'), 2800);
+}
+
+/* ---- Navegação de telas ---- */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  document.getElementById('screen-' + id).classList.remove('hidden');
+  state.tela = id;
+}
+
+/* ---- LOGIN ---- */
+async function doLogin() {
+  const mat  = document.getElementById('inp-mat').value.trim();
+  const pwd  = document.getElementById('inp-senha').value;
+  const btn  = document.getElementById('btn-login');
+  const err  = document.getElementById('login-error');
+
+  if (!mat || !pwd) { err.textContent='Preencha todos os campos.'; err.classList.add('show'); return; }
+
+  btn.innerHTML = '<span class="loader"></span>Entrando…';
+  btn.disabled  = true;
+  err.classList.remove('show');
+
+  const res = await rpc('Auth', 'login', { matricula: mat, senha: pwd });
+
+  btn.innerHTML = 'ENTRAR';
+  btn.disabled  = false;
+
+  if (res.status === 'success') {
+    state.usuario = res.dados;
+    document.getElementById('menu-nome').innerHTML =
+      res.dados.nome.split(' ')[0] + ' <span>' + res.dados.nome.split(' ').slice(1).join(' ') + '</span>';
+    document.getElementById('menu-mat').textContent = 'MAT ' + res.dados.matricula;
+    document.getElementById('topbar-turma').textContent = res.dados.turma || '—';
+    showScreen('menu');
+    carregarHistoricoGeral();
+    toast('Bem-vindo(a), ' + res.dados.nome.split(' ')[0] + '!', 'success');
+  } else {
+    err.textContent = res.mensagem;
+    err.classList.add('show');
+  }
+}
+
+/* Enter no campo de senha */
+document.getElementById('inp-senha').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+/* ---- LOGOUT ---- */
+async function doLogout() {
+  await rpc('Auth', 'logout', {});
+  state.usuario = null;
+  document.getElementById('inp-mat').value = '';
+  document.getElementById('inp-senha').value = '';
+  showScreen('login');
+}
+
+/* ---- MENU → EXPERIMENTO ---- */
+function abrirExp(slug) {
+  // Reset tabs
+  switchTab(slug, 'calcular',
+    document.querySelector('#screen-' + slug + ' .tab'));
+  showScreen(slug);
+}
+
+/* ---- VOLTAR ---- */
+function voltar(slug) {
+  showScreen('menu');
+}
+
+/* ---- TABS ---- */
+function switchTab(exp, tab, btn) {
+  document.querySelectorAll('#screen-' + exp + ' .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.getElementById(exp + '-tab-calcular').style.display  = (tab === 'calcular')  ? '' : 'none';
+  document.getElementById(exp + '-tab-historico').style.display = (tab === 'historico') ? '' : 'none';
+
+  if (tab === 'historico') carregarHistorico(exp);
+}
+
+/* ---- HISTÓRICO GERAL ---- */
+async function carregarHistoricoGeral() {
+  const res = await rpc('Pendulo', 'historico', {});
+  const el  = document.getElementById('hist-geral');
+
+  if (res.status !== 'success' || !res.dados.historico.length) {
+    el.innerHTML = '<div class="hist-empty">Nenhum experimento realizado ainda.</div>';
+    return;
+  }
+
+  el.innerHTML = res.dados.historico.slice(0,5).map(h => `
+    <div class="hist-item">
+      <div style="flex:1">
+        <div class="hist-exp">Pêndulo Simples</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--txt3)">
+          ${new Date(h.realizado_em).toLocaleDateString('pt-BR')}
+        </div>
+      </div>
+      <div>
+        <div class="hist-val">${Number(h.valor).toFixed(3)} ${h.unidade || ''}</div>
+        <div class="hist-date">${h.grandeza}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ---- HISTÓRICO POR EXPERIMENTO ---- */
+async function carregarHistorico(exp) {
+  const ctrlMap = { pendulo: 'Pendulo', hooke: 'Hooke', hidraulico: 'Hidraulico' };
+  const ctrl    = ctrlMap[exp];
+  const el      = document.getElementById(exp + '-hist-lista');
+
+  el.innerHTML = '<div class="hist-empty"><span class="loader"></span>Carregando…</div>';
+
+  const res = await rpc(ctrl, 'historico', {});
+
+  if (res.status !== 'success' || !res.dados.historico.length) {
+    el.innerHTML = '<div class="hist-empty">Nenhum registro encontrado.</div>';
+    return;
+  }
+
+  el.innerHTML = res.dados.historico.map(h => `
+    <div class="hist-item">
+      <div style="flex:1">
+        <div class="hist-exp">${h.grandeza}</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--txt3)">
+          ${new Date(h.realizado_em).toLocaleDateString('pt-BR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+        </div>
+      </div>
+      <div>
+        <div class="hist-val">${Number(h.valor).toFixed(4)} ${h.unidade || ''}</div>
+        ${h.erro_relativo ? `<div class="hist-date">±${h.erro_relativo}%</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ================================================================
+   CÁLCULO: PÊNDULO SIMPLES
+   ================================================================ */
+async function calcularPendulo() {
+  const L = parseFloat(document.getElementById('p-comprimento').value);
+  const T = parseFloat(document.getElementById('p-periodo').value);
+  const iL= parseFloat(document.getElementById('p-incert-l').value) || 0.001;
+  const iT= parseFloat(document.getElementById('p-incert-t').value) || 0.01;
+  const ob= document.getElementById('p-obs').value;
+
+  if (!L || !T) { toast('Preencha comprimento e período.', 'error'); return; }
+
+  const btn = document.getElementById('btn-pendulo');
+  btn.innerHTML = '<span class="loader"></span>Calculando…';
+  btn.disabled  = true;
+
+  const res = await rpc('Pendulo', 'calcular', {
+    comprimento_m: L, periodo_s: T,
+    incert_L: iL, incert_T: iT,
+    observacoes: ob,
+  });
+
+  btn.innerHTML = 'CALCULAR';
+  btn.disabled  = false;
+
+  if (res.status !== 'success') {
+    toast(res.mensagem, 'error'); return;
+  }
+
+  const d = res.dados;
+  const r = d.resultados;
+  const e = d.erros;
+
+  document.getElementById('p-formula').textContent = d.formula;
+  document.getElementById('p-g-calc').textContent   = r.g_calculado_ms2.toFixed(4);
+  document.getElementById('p-t-teo').textContent    = r.periodo_teorico_s.toFixed(3);
+  document.getElementById('p-t-med').textContent    = r.periodo_medido_s.toFixed(3);
+  document.getElementById('p-err-abs').textContent  = '± ' + e.incerteza_absoluta_ms2 + ' m/s²';
+  document.getElementById('p-err-rel').textContent  = e.incerteza_relativa_pct + ' %';
+  document.getElementById('p-err-ref').textContent  = e.erro_vs_referencia_pct + ' %';
+  document.getElementById('p-intervalo').textContent= `[${e.intervalo_min} ; ${e.intervalo_max}]`;
+  document.getElementById('p-interp').textContent   = d.interpretacao;
+
+  document.getElementById('pendulo-resultados').classList.add('show');
+  toast('Cálculo concluído!', 'success');
+}
+
+/* ================================================================
+   CÁLCULO: LEI DE HOOKE
+   ================================================================ */
+
+// Estado das medições
+const hookeMedicoes = [];
+
+function inicHooke() {
+  hookeMedicoes.length = 0;
+  // Pré-popular com 3 linhas de exemplo
+  [
+    { m: 0.100, x: 0.020 },
+    { m: 0.200, x: 0.041 },
+    { m: 0.300, x: 0.062 },
+  ].forEach(p => hookeMedicoes.push(p));
+  renderMedicoes();
+}
+
+function renderMedicoes() {
+  const lista = document.getElementById('hooke-medicoes');
+  lista.innerHTML = hookeMedicoes.map((p, i) => `
+    <div class="medicao-row">
+      <span class="medicao-idx">${i+1}</span>
+      <input type="number" step="0.001" value="${p.m||''}"
+             placeholder="m (kg)" onchange="hookeMedicoes[${i}].m=+this.value"/>
+      <span class="medicao-sep">→</span>
+      <input type="number" step="0.0001" value="${p.x||''}"
+             placeholder="Δx (m)" onchange="hookeMedicoes[${i}].x=+this.value"/>
+      <button class="medicao-del" onclick="delMedicao(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addMedicao() {
+  hookeMedicoes.push({ m: 0, x: 0 });
+  renderMedicoes();
+}
+
+function delMedicao(i) {
+  if (hookeMedicoes.length <= 2) { toast('Mínimo de 2 medições.', 'error'); return; }
+  hookeMedicoes.splice(i, 1);
+  renderMedicoes();
+}
+
+async function calcularHooke() {
+  const incert = parseFloat(document.getElementById('h-incert').value) || 0.0005;
+  const obs    = document.getElementById('h-obs').value;
+
+  // Reler valores dos inputs (o onchange pode não ter disparado no mobile)
+  document.querySelectorAll('#hooke-medicoes .medicao-row').forEach((row, i) => {
+    const inputs = row.querySelectorAll('input');
+    hookeMedicoes[i] = { m: parseFloat(inputs[0].value)||0, x: parseFloat(inputs[1].value)||0 };
+  });
+
+  const medicoes = hookeMedicoes.map(p => ({ massa_kg: p.m, deformacao_m: p.x }));
+  if (medicoes.length < 2) { toast('Mínimo de 2 medições.', 'error'); return; }
+
+  const btn = document.getElementById('btn-hooke');
+  btn.innerHTML = '<span class="loader"></span>Calculando regressão…';
+  btn.disabled  = true;
+
+  const res = await rpc('Hooke', 'calcular', { medicoes, incert_x: incert, observacoes: obs });
+
+  btn.innerHTML = 'CALCULAR REGRESSÃO';
+  btn.disabled  = false;
+
+  if (res.status !== 'success') { toast(res.mensagem, 'error'); return; }
+
+  const d = res.dados;
+  const r = d.resultados;
+  const e = d.erros;
+
+  document.getElementById('h-formula').textContent    = d.formula;
+  document.getElementById('h-k').textContent          = r.constante_k_N_m.toFixed(3);
+  document.getElementById('h-r2').textContent         = r.r_quadrado.toFixed(4);
+  document.getElementById('h-err-k').textContent      = '± ' + e.incerteza_k_N_m + ' N/m';
+  document.getElementById('h-err-rel').textContent    = e.incerteza_relativa_pct + ' %';
+  document.getElementById('h-intervalo').textContent  = `[${e.intervalo_min_N_m} ; ${e.intervalo_max_N_m}] N/m`;
+  document.getElementById('h-interp').textContent     = d.interpretacao;
+
+  document.getElementById('hooke-resultados').classList.add('show');
+  toast('Regressão concluída!', 'success');
+}
+
+/* ================================================================
+   CÁLCULO: ELEVADOR HIDRÁULICO
+   ================================================================ */
+async function calcularHidraulico() {
+  const f1  = parseFloat(document.getElementById('hid-f1').value);
+  const d1  = parseFloat(document.getElementById('hid-d1').value);
+  const d2  = parseFloat(document.getElementById('hid-d2').value);
+  const f2e = parseFloat(document.getElementById('hid-f2exp').value) || 0;
+  const obs = document.getElementById('hid-obs').value;
+
+  if (!f1 || !d1 || !d2) { toast('Preencha todos os campos obrigatórios.', 'error'); return; }
+
+  const btn = document.getElementById('btn-hidraulico');
+  btn.innerHTML = '<span class="loader"></span>Calculando…';
+  btn.disabled  = true;
+
+  const res = await rpc('Hidraulico', 'calcular', {
+    forca_entrada_N: f1,
+    diam_entrada_m:  d1,
+    diam_saida_m:    d2,
+    forca_saida_exp_N: f2e,
+    observacoes: obs,
+  });
+
+  btn.innerHTML = 'CALCULAR';
+  btn.disabled  = false;
+
+  if (res.status !== 'success') { toast(res.mensagem, 'error'); return; }
+
+  const d = res.dados;
+  const r = d.resultados;
+  const e = d.erros;
+
+  document.getElementById('hid-formula').textContent = d.formula;
+  document.getElementById('hid-f2').textContent      = r.forca_saida_teorica_N.toFixed(3);
+  document.getElementById('hid-amp').textContent     = r.razao_amplificacao.toFixed(2);
+  document.getElementById('hid-pres').textContent    = r.pressao_Pa.toFixed(1);
+  document.getElementById('hid-a1').textContent      = r.area_entrada_m2.toFixed(6) + ' m²';
+  document.getElementById('hid-a2').textContent      = r.area_saida_m2.toFixed(6)   + ' m²';
+  document.getElementById('hid-rd').textContent      = r.ratio_deslocamento.toFixed(4);
+  document.getElementById('hid-interp').textContent  = d.interpretacao;
+
+  const expCard = document.getElementById('hid-exp-card');
+  if (e.erro_experimental_pct !== null) {
+    document.getElementById('hid-err-exp').textContent = e.erro_experimental_pct.toFixed(2);
+    expCard.style.display = '';
+  } else {
+    expCard.style.display = 'none';
+  }
+
+  document.getElementById('hidraulico-resultados').classList.add('show');
+  toast('Cálculo concluído!', 'success');
+}
+
+/* ================================================================
+   INICIALIZAÇÃO
+   ================================================================ */
+function init() {
+  inicHooke();
+  showScreen('login');
+}
+
+init();
+</script>
+</body>
+</html>
